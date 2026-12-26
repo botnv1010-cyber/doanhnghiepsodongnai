@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hồ sơ AM - Viettel</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #F2F2F2;
+  color: #44494D;
+}
+header {
+  background: #EE0033;
+  color: white;
+  padding: 24px;
+  text-align: center;
+}
+main {
+  max-width: 850px;
+  margin: 24px auto;
+  padding: 16px;
+}
+section {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+img {
+  max-width: 100%;
+  border-radius: 12px;
+}
+#anh {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+#qr { width: 180px; }
+h2 { color: #EE0033; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HỒ SƠ AM</h1>
+</header>
+<main>
+  <section>
+    <img id="anh" alt="Ảnh hồ sơ" hidden>
+    <h2 id="donVi"></h2>
+    <p id="diaBan"></p>
+    <p id="dienThoai"></p>
+    <p id="email"></p>
+    <p id="diemNhan"></p>
+    <img id="qr" alt="Mã QR" hidden>
+    <p id="status">Đang tải dữ liệu...</p>
+  </section>
+  <section id="chiaSe" hidden>
+    <h2>Ảnh chia sẻ</h2>
+    <img id="anhChiaSe" alt="Ảnh chia sẻ">
+  </section>
+  <section id="baoGia" hidden>
+    <h2>Đầu trang báo giá</h2>
+    <img id="dauTrangBaoGia" alt="Đầu trang báo giá">
+  </section>
+</main>
+<script>
+fetch('./ho-so-am.json', {cache:'no-store'})
+.then(r => {
+  if (!r.ok) throw new Error('Không tải được JSON');
+  return r.json();
+})
+.then(d => {
+  const el = id => document.getElementById(id);
+  for (const k of ['donVi','diaBan','dienThoai','email','diemNhan']) {
+    el(k).textContent = typeof d[k] === 'string' ? d[k] : '';
+  }
+  for (const k of ['anh','qr','anhChiaSe','dauTrangBaoGia']) {
+    if (typeof d[k] === 'string' &&
+        /^data:image\/(png|jpeg|webp);base64,/.test(d[k])) {
+      el(k).src = d[k];
+      el(k).hidden = false;
+      if (k === 'anhChiaSe') el('chiaSe').hidden = false;
+      if (k === 'dauTrangBaoGia') el('baoGia').hidden = false;
+    }
+  }
+  el('status').textContent = '';
+})
+.catch(() => {
+  document.getElementById('status').textContent =
+    'Không tải được dữ liệu hồ sơ.';
+});
+</script>
+</body>
+</html>
